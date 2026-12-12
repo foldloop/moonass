@@ -1,0 +1,28 @@
+[Script Info]
+; moonass example — AI comic-drama (漫剧) episode fragment.
+; Exercises PlayRes, styled dialogue, \pos \fad \t \k \move, drawing mode.
+Title: 雾桥夜话 第1集（示例）
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Source Han Sans SC,54,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,3,1,2,60,60,48,1
+Style: Title,Source Han Sans SC,96,&H00E8F4FF,&H000000FF,&H00331A00,&H96000000,-1,0,0,0,100,100,4,0,1,5,2,5,40,40,40,1
+Style: Karaoke,Source Han Sans SC,60,&H0000D7FF,&H00FFFFFF,&H00222222,&H64000000,-1,0,0,0,100,100,2,0,1,3,1,2,60,60,90,1
+Style: Sign,Source Han Sans SC,44,&H00FFF2CC,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,3,2,0,8,30,30,30,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Comment: 0,0:00:00.00,0:00:10.00,Default,,0,0,0,,示例注释行：解析器保留 Comment 事件，渲染时跳过
+Dialogue: 0,0:00:00.50,0:00:03.50,Title,,0,0,0,,{\pos(960,420)\fad(400,400)\blur2}雾桥夜话
+Dialogue: 0,0:00:03.60,0:00:06.20,Default,旁白,0,0,0,,{\fad(200,200)}死人，会自己走路，还会敲门。
+Dialogue: 0,0:00:06.30,0:00:09.00,Default,林晚,0,0,0,,{\an2}你听见了吗？\N桥那头，有人在喊我的名字。
+Dialogue: 1,0:00:09.10,0:00:12.00,Sign,,0,0,0,,{\pos(1620,120)\t(0,600,\fscx120\fscy120)\t(600,1200,\fscx100\fscy100)}雾桥镇 · 子时
+Dialogue: 0,0:00:12.10,0:00:16.00,Karaoke,,0,0,0,,{\k45}雾{\k40}起{\k50}桥{\k45}边{\k60}灯{\k55}未{\k70}眠
+Dialogue: 0,0:00:16.10,0:00:19.50,Default,旁白,0,0,0,,{\move(960,980,960,900,0,800)\fad(300,300)}她攥紧了那张没有署名的纸条，上面只有一行字：
+Dialogue: 0,0:00:19.60,0:00:23.00,Default,,0,0,0,,{\pos(960,540)\fs64\c&H0000FF&\bord4}不要回头
+Dialogue: 2,0:00:23.10,0:00:25.00,Default,,0,0,0,,{\p1\pos(120,120)\c&H00FFFFFF&}m 0 0 l 120 0 l 120 8 l 0 8{\p0}
