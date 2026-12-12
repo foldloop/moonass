@@ -582,3 +582,24 @@ test "unknown vendor tags interleaved with known tags stay in order" {
     _ => assert_true(false)
   }
 }
+
+///|
+test "duration_ms, karaoke_total_ms and events_at frame query" {
+  let doc = @moonass.parse(
+    "[Events]\n" +
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
+    "Dialogue: 0,0:00:01.00,0:00:04.00,Karaoke,,0,0,0,,{\\k45}雾{\\k40}起{\\k50}桥\n" +
+    "Dialogue: 1,0:00:02.00,0:00:03.00,Sign,,0,0,0,,{\\pos(1,2)}牌子\n" +
+    "Comment: 0,0:00:01.00,0:00:04.00,Default,,0,0,0,,never renders\n",
+  )
+  assert_eq(@moonass.duration_ms(doc.events[0]), 3000)
+  // (45 + 40 + 50) centiseconds = 1350 ms
+  assert_eq(@moonass.karaoke_total_ms(doc.events[0]), 1350)
+  assert_eq(@moonass.karaoke_total_ms(doc.events[1]), 0)
+  // At 2.5s both dialogues are active; the comment is excluded.
+  assert_eq(@moonass.events_at(doc, 2500).length(), 2)
+  // End is exclusive, start inclusive.
+  assert_eq(@moonass.events_at(doc, 1000).length(), 1)
+  assert_eq(@moonass.events_at(doc, 4000).length(), 0)
+  assert_eq(@moonass.events_at(doc, 500).length(), 0)
+}

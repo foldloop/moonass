@@ -8,7 +8,13 @@ import {
 // Values
 pub fn count_override_tags(Event) -> Int32
 
+pub fn duration_ms(Event) -> Int32
+
+pub fn events_at(Document, Int32) -> Array[Event]
+
 pub fn find_style(Document, String) -> Style?
+
+pub fn karaoke_total_ms(Event) -> Int32
 
 pub fn parse(String) -> Document
 

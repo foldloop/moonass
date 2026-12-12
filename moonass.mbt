@@ -1094,6 +1094,62 @@ pub fn find_style(doc : Document, name : String) -> Style? {
 }
 
 ///|
+/// Event duration in milliseconds (end - start), clamped at 0 for
+/// malformed events whose end precedes their start. The Week 2
+/// evaluator uses this as the interpolation window for \move/\fad
+/// tags that omit explicit times.
+pub fn duration_ms(event : Event) -> Int32 {
+  let d = event.end_ms - event.start_ms
+  if d < 0 {
+    0
+  } else {
+    d
+  }
+}
+
+///|
+/// Total karaoke time of an event in milliseconds: the sum of every
+/// \k/\kf/\ko/\K duration (stored in the AST in centiseconds, as
+/// written in the file). Events without karaoke tags return 0.
+/// Typesetters use this to check a karaoke line fits its event window
+/// before rendering; the Week 2 evaluator uses it for syllable timing.
+pub fn karaoke_total_ms(event : Event) -> Int32 {
+  let mut total_cs = 0
+  for run in event.runs {
+    match run {
+      Run::Tags(tags) =>
+        for tag in tags {
+          match tag {
+            Tag::Karaoke(_, cs) => total_cs += cs
+            _ => ()
+          }
+        }
+      _ => ()
+    }
+  }
+  total_cs * 10
+}
+
+///|
+/// Events active at a timestamp: Dialogue events with
+/// start_ms <= t < end_ms, in file order. Comments never render, so
+/// they are excluded. This is the frame query the Week 2 evaluator
+/// and Week 3 demo scrubber are built on.
+pub fn events_at(doc : Document, t_ms : Int32) -> Array[Event] {
+  let out : Array[Event] = []
+  for event in doc.events {
+    match event.kind {
+      EventKind::Dialogue =>
+        if event.start_ms <= t_ms && t_ms < event.end_ms {
+          out.push(event)
+        }
+      EventKind::Comment => ()
+    }
+  }
+  out
+}
+
+///|
 /// --- document parsing -----------------------------------------------------
 
 ///|
