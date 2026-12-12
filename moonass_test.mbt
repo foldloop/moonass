@@ -471,3 +471,114 @@ test "empty and junk documents do not crash" {
   assert_eq(doc2.events.length(), 0)
   assert_true(doc2.diagnostics.length() >= 1)
 }
+
+///|
+test "chained transforms and karaoke syllables keep every timing" {
+  // Sign-style chained \t animations: two Transform nodes, inner tags
+  // counted recursively (2 outer + 4 inner = 6).
+  let e = one_event(
+    "{\\pos(1620,120)\\t(0,600,\\fscx120\\fscy120)\\t(600,1200,\\fscx100\\fscy100)}雾桥镇",
+  )
+  assert_eq(@moonass.count_override_tags(e), 7)
+  assert_eq(@moonass.plain_text(e), "雾桥镇")
+  // Karaoke: seven syllables, durations preserved in centiseconds.
+  let k = one_event(
+    "{\\k45}雾{\\k40}起{\\k50}桥{\\k45}边{\\k60}灯{\\k55}未{\\k70}眠",
+  )
+  assert_eq(@moonass.count_override_tags(k), 7)
+  assert_eq(@moonass.plain_text(k), "雾起桥边灯未眠")
+  assert_eq(k.runs[0], @moonass.Run::Tags([@moonass.Tag::Karaoke(0, 45)]))
+  assert_eq(k.runs[12], @moonass.Run::Tags([@moonass.Tag::Karaoke(0, 70)]))
+}
+
+///|
+test "drawing mode level and clip drawing scale are preserved" {
+  let e = one_event("{\\p2}m 0 0 l 240 0 240 16 0 16{\\p0}after")
+  assert_eq(e.runs[0], @moonass.Run::Tags([@moonass.Tag::DrawingMode(2)]))
+  assert_true(e.runs[1] is @moonass.Run::Drawing(_))
+  assert_eq(@moonass.plain_text(e), "after")
+  let c = one_event("{\\clip(m 0 0 l 50 50)}x")
+  assert_eq(
+    c.runs[0],
+    @moonass.Run::Tags([@moonass.Tag::ClipDrawing(false, 1, "m 0 0 l 50 50")]),
+  )
+}
+
+///|
+test "style inheritance fields: scale, angle, margins, border style" {
+  let doc = @moonass.parse(sample_doc())
+  let sign = @moonass.find_style(doc, "Sign").unwrap()
+  assert_eq(sign.font_name, "Microsoft YaHei")
+  assert_eq(sign.italic, true)
+  assert_eq(sign.alignment, 8)
+  let def = @moonass.find_style(doc, "Default").unwrap()
+  assert_eq(def.bold, true)
+  assert_eq(def.scale_x, 100.0)
+  assert_eq(def.outline, 2.5)
+  assert_eq(def.margin_v, 20)
+  assert_eq(def.encoding, 1)
+}
+
+///|
+test "multiple malformed lines: diagnostics accumulate, good events survive" {
+  let doc = @moonass.parse(
+    "[Events]\n" +
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
+    "Dialogue: broken line without enough fields\n" +
+    "Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,first good\n" +
+    "Dialogue: 0,notatime,0:00:03.00,Default,,0,0,0,,bad time kept\n" +
+    "Dialogue: 0,0:00:04.00,0:00:05.00,Default,,0,0,0,,{\\pos(bad)}still here\n",
+  )
+  assert_true(doc.diagnostics.length() >= 2)
+  let texts : Array[String] = []
+  for event in doc.events {
+    texts.push(@moonass.plain_text(event))
+  }
+  assert_true(texts.contains("first good"))
+  assert_true(texts.contains("still here"))
+}
+
+///|
+test "negative and fractional tag values parse exactly" {
+  let e = one_event("{\\pos(-10.5,20.25)\\frz-7.5\\fsp-1.5\\bord0.5}x")
+  assert_eq(
+    e.runs[0],
+    @moonass.Run::Tags([
+      @moonass.Tag::Pos(-10.5, 20.25),
+      @moonass.Tag::RotateZ(-7.5),
+      @moonass.Tag::LetterSpacing(-1.5),
+      @moonass.Tag::BorderWidth(0.5),
+    ]),
+  )
+}
+
+///|
+test "event layer, effect and margins survive parsing" {
+  let doc = @moonass.parse(
+    "[Events]\n" +
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" +
+    "Dialogue: 3,0:00:01.00,0:00:02.00,Sign,actor,11,22,33,Scroll up,layered\n",
+  )
+  let e = doc.events[0]
+  assert_eq(e.layer, 3)
+  assert_eq(e.name, "actor")
+  assert_eq(e.margin_l, 11)
+  assert_eq(e.margin_r, 22)
+  assert_eq(e.margin_v, 33)
+  assert_eq(e.effect, "Scroll up")
+  assert_eq(e.start_ms, 1000)
+  assert_eq(e.end_ms, 2000)
+}
+
+///|
+test "unknown vendor tags interleaved with known tags stay in order" {
+  let e = one_event("{\\pos(1,2)\\vendorX(abc)\\fad(10,20)}x")
+  assert_eq(@moonass.count_override_tags(e), 3)
+  match e.runs[0] {
+    @moonass.Run::Tags(tags) => {
+      assert_eq(tags.length(), 3)
+      assert_true(tags[1] is @moonass.Tag::Unknown(_, _))
+    }
+    _ => assert_true(false)
+  }
+}
