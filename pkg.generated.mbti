@@ -1,0 +1,161 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "jyc1314521-eng/moonass"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn count_override_tags(Event) -> Int32
+
+pub fn find_style(Document, String) -> Style?
+
+pub fn parse(String) -> Document
+
+pub fn parse_colour(String) -> Colour?
+
+pub fn parse_runs(String) -> Array[Run]
+
+pub fn parse_time_ms(String) -> Int32?
+
+pub fn plain_text(Event) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Colour {
+  r : Int32
+  g : Int32
+  b : Int32
+  alpha : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  line : Int32
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Document {
+  info : ScriptInfo
+  styles : Array[Style]
+  events : Array[Event]
+  diagnostics : Array[Diagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Event {
+  kind : EventKind
+  layer : Int32
+  start_ms : Int32
+  end_ms : Int32
+  style : String
+  name : String
+  margin_l : Int32
+  margin_r : Int32
+  margin_v : Int32
+  effect : String
+  text : String
+  runs : Array[Run]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EventKind {
+  Dialogue
+  Comment
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Run {
+  Text(String)
+  HardBreak
+  SoftBreak
+  HardSpace
+  Tags(Array[Tag])
+  Drawing(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScriptInfo {
+  title : String
+  script_type : String
+  play_res_x : Int32
+  play_res_y : Int32
+  wrap_style : Int32
+  scaled_border_and_shadow : Bool
+  extra : Array[(String, String)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Style {
+  name : String
+  font_name : String
+  font_size : Double
+  primary_colour : Colour
+  secondary_colour : Colour
+  outline_colour : Colour
+  back_colour : Colour
+  bold : Bool
+  italic : Bool
+  underline : Bool
+  strikeout : Bool
+  scale_x : Double
+  scale_y : Double
+  spacing : Double
+  angle : Double
+  border_style : Int32
+  outline : Double
+  shadow : Double
+  alignment : Int32
+  margin_l : Int32
+  margin_r : Int32
+  margin_v : Int32
+  encoding : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tag {
+  Pos(Double, Double)
+  Move(Double, Double, Double, Double, Int32?, Int32?)
+  Fad(Int32, Int32)
+  Fade(Int32, Int32, Int32, Int32, Int32, Int32, Int32)
+  Transform(Int32?, Int32?, Double, Array[Tag])
+  Karaoke(Int32, Int32)
+  DrawingMode(Int32)
+  Alignment(Int32)
+  LegacyAlignment(Int32)
+  Bold(Int32)
+  Italic(Bool)
+  Underline(Bool)
+  Strikeout(Bool)
+  FontSize(Double)
+  FontName(String)
+  FontEncoding(Int32)
+  LetterSpacing(Double)
+  ColourTag(Int32, Colour)
+  AlphaTag(Int32, Int32)
+  BorderWidth(Double)
+  ShadowDepth(Double)
+  Blur(Double)
+  EdgeBlur(Double)
+  RotateX(Double)
+  RotateY(Double)
+  RotateZ(Double)
+  Rotate(Double)
+  ScaleX(Double)
+  ScaleY(Double)
+  ShearX(Double)
+  ShearY(Double)
+  ClipRect(Bool, Double, Double, Double, Double)
+  ClipDrawing(Bool, Int32, String)
+  Origin(Double, Double)
+  WrapStyleTag(Int32)
+  Reset(String)
+  Unknown(String, String)
+}
+
+// Type aliases
+
+// Traits
