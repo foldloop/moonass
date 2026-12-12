@@ -19,6 +19,33 @@ Nothing is stripped to plain text; `plain_text()` exists only so a demo
 can show exactly what lossy extraction would throw away
 (`count_override_tags()` counts it).
 
+## Usage
+
+```moonbit
+let doc = @moonass.parse(ass_text)
+// Script info and styles are fully typed:
+println(doc.info.play_res_x)              // 1920
+let title = @moonass.find_style(doc, "Title").unwrap()
+// Events keep a lossless AST; helpers expose the frame queries:
+for event in @moonass.events_at(doc, 2500) {
+  println(@moonass.plain_text(event))     // what extraction would keep
+  println(@moonass.count_override_tags(event)) // what moonass preserves
+  println(@moonass.karaoke_total_ms(event))
+}
+```
+
+Try the demo CLI, which parses the comic-drama example in
+[`examples/`](examples/README.md) and prints that contrast per event:
+
+```sh
+export PATH="$HOME/.moon/bin:$PATH"
+moon run cmd/main --target native
+```
+
+Further reading: [architecture](docs/ARCHITECTURE.md) ·
+[override-tag support matrix](docs/TAGS.md) ·
+[changelog](CHANGELOG.md)
+
 ## Week 1 spike — what is implemented
 
 `moonass.mbt` (single file, pure MoonBit):
@@ -59,7 +86,7 @@ the point of Weeks 2–3.
 
 ## Tests
 
-35 blackbox tests in `moonass_test.mbt` cover Script Info, style
+43 blackbox tests in `moonass_test.mbt` cover Script Info, style
 Format reordering, colour/time parsing, commas in dialogue text,
 Comment vs Dialogue, every tag family above, unknown-tag preservation,
 malformed-input diagnostics with recovery, Chinese text, `\N`/`\n`/`\h`,
@@ -67,19 +94,19 @@ drawing mode, BOM/CRLF, and the lossless-vs-lossy comparison.
 
 ```sh
 export PATH="$HOME/.moon/bin:$PATH"
-moon test --target native    # 35 passed
-moon test --target wasm-gc   # 35 passed
+moon test --target native    # 43 passed
+moon test --target wasm-gc   # 43 passed
 ```
 
 ## Roadmap
 
-- **Week 2 — evaluator**: override-tag state machine over a base style
+- [ ] **Week 2 — evaluator**: override-tag state machine over a base style
   (style inheritance + `\r`), time interpolation for `\t` / `\move` /
   `\fad` / `\fade`, karaoke syllable timing, `\p` drawing-path parsing
   into geometry, text measurement behind a pluggable `GlyphMetrics`
   trait (no font rasterisation, no FreeType), line wrapping per
   WrapStyle, and vertical collision-avoidance layout.
-- **Week 3 — Render IR + demo**: deterministic per-frame Render IR with
+- [ ] **Week 3 — Render IR + demo**: deterministic per-frame Render IR with
   SVG / Canvas2D emitters, a wasm-gc browser demo (drop in a real fansub
   `.ass`, scrub the timeline, see styled/karaoke/drawing subtitles
   render — first screen contrasts lossy cue extraction with moonass
@@ -88,6 +115,7 @@ moon test --target wasm-gc   # 35 passed
 
 ## Status
 
-Week 1 spike for the MoonBit December 2026 hackathon. Module name is the
-placeholder `username/moonass` until the author's GitHub username
-is wired in. Apache-2.0.
+Week 1 spike for the MoonBit December 2026 hackathon, developed in the
+open at github.com/jyc1314521-eng/moonass with continuous commits.
+Module `jyc1314521-eng/moonass`, Apache-2.0. See
+[CHANGELOG.md](CHANGELOG.md) for release notes.
